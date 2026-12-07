@@ -2794,3 +2794,6 @@ button {
         transform: none;
     }
 }
+.section-number {
+    display: none !important;
+}
