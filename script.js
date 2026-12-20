@@ -1,226 +1,420 @@
-/* =========================================
-   HEADER
-========================================= */
 
-const header = document.querySelector(".header");
+/* =========================================================
+   D.R.B.F CREW — SCRIPT PRINCIPAL
+   Menu, animações, cursor, galeria e workshops
+========================================================= */
 
-window.addEventListener("scroll", () => {
+document.addEventListener("DOMContentLoaded", () => {
 
-    if (window.scrollY > 50) {
+    /* =====================================================
+       1. HEADER — EFEITO AO ROLAR A PÁGINA
+    ===================================================== */
 
-        header.classList.add("scrolled");
+    const header = document.querySelector(".header");
 
-    } else {
+    function updateHeader() {
+        if (!header) return;
 
-        header.classList.remove("scrolled");
-
+        header.classList.toggle("scrolled", window.scrollY > 50);
     }
 
-});
-
-
-/* =========================================
-   MOBILE MENU
-========================================= */
-
-const menuButton = document.querySelector(".menu-button");
-const mobileMenu = document.querySelector(".mobile-menu");
-const mobileLinks = document.querySelectorAll(".mobile-menu a");
-
-menuButton.addEventListener("click", () => {
-
-    mobileMenu.classList.toggle("active");
-
-});
-
-
-mobileLinks.forEach(link => {
-
-    link.addEventListener("click", () => {
-
-        mobileMenu.classList.remove("active");
-
+    window.addEventListener("scroll", updateHeader, {
+        passive: true
     });
 
-});
+    updateHeader();
 
 
-/* =========================================
-   CUSTOM CURSOR
-========================================= */
+    /* =====================================================
+       2. MENU MOBILE
+    ===================================================== */
 
-const cursor = document.querySelector(".cursor");
-const follower = document.querySelector(".cursor-follower");
+    const menuButton = document.querySelector(".menu-button");
+    const mobileMenu = document.querySelector(".mobile-menu");
 
-let mouseX = 0;
-let mouseY = 0;
+    if (menuButton && mobileMenu) {
 
-let followerX = 0;
-let followerY = 0;
+        function closeMobileMenu() {
+            menuButton.classList.remove("active");
+            mobileMenu.classList.remove("active");
 
+            menuButton.setAttribute("aria-expanded", "false");
+            mobileMenu.setAttribute("aria-hidden", "true");
+        }
 
-document.addEventListener("mousemove", (event) => {
+        menuButton.addEventListener("click", () => {
 
-    mouseX = event.clientX;
-    mouseY = event.clientY;
+            const isOpen = mobileMenu.classList.toggle("active");
 
-});
+            menuButton.classList.toggle("active", isOpen);
 
+            menuButton.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
 
-function animateCursor() {
+            mobileMenu.setAttribute(
+                "aria-hidden",
+                String(!isOpen)
+            );
 
-    cursor.style.left = mouseX + "px";
-    cursor.style.top = mouseY + "px";
+        });
 
+        mobileMenu.querySelectorAll("a").forEach(link => {
 
-    followerX += (mouseX - followerX) * 0.12;
-    followerY += (mouseY - followerY) * 0.12;
+            link.addEventListener("click", closeMobileMenu);
 
+        });
 
-    follower.style.left = followerX + "px";
-    follower.style.top = followerY + "px";
+        document.addEventListener("keydown", event => {
 
-
-    requestAnimationFrame(animateCursor);
-
-}
-
-animateCursor();
-
-
-/* =========================================
-   CURSOR HOVER
-========================================= */
-
-const interactiveElements = document.querySelectorAll(
-    "a, button, .member-card, .gallery-item, .style-item"
-);
-
-
-interactiveElements.forEach(element => {
-
-    element.addEventListener("mouseenter", () => {
-
-        follower.style.width = "60px";
-        follower.style.height = "60px";
-
-    });
-
-
-    element.addEventListener("mouseleave", () => {
-
-        follower.style.width = "35px";
-        follower.style.height = "35px";
-
-    });
-
-});
-
-
-/* =========================================
-   SCROLL REVEAL
-========================================= */
-
-const revealSections = document.querySelectorAll(
-    ".section, .styles-section, .quote-section, .instagram-section, .contact-section"
-);
-
-
-const observer = new IntersectionObserver(
-
-    (entries) => {
-
-        entries.forEach(entry => {
-
-            if (entry.isIntersecting) {
-
-                entry.target.classList.add("visible");
-
+            if (event.key === "Escape") {
+                closeMobileMenu();
             }
 
         });
 
-    },
-
-    {
-        threshold: 0.12
     }
 
-);
+
+    /* =====================================================
+       3. CUSTOM CURSOR
+    ===================================================== */
+
+    const cursor = document.querySelector(".cursor");
+    const follower = document.querySelector(".cursor-follower");
+
+    const hasFinePointer = window.matchMedia(
+        "(hover: hover) and (pointer: fine)"
+    ).matches;
+
+    if (cursor && follower && hasFinePointer) {
+
+        let mouseX = 0;
+        let mouseY = 0;
+
+        let followerX = 0;
+        let followerY = 0;
+
+        document.addEventListener("mousemove", event => {
+
+            mouseX = event.clientX;
+            mouseY = event.clientY;
+
+            cursor.style.left = `${mouseX}px`;
+            cursor.style.top = `${mouseY}px`;
+
+        });
+
+        function animateCursor() {
+
+            followerX += (mouseX - followerX) * 0.12;
+            followerY += (mouseY - followerY) * 0.12;
+
+            follower.style.left = `${followerX}px`;
+            follower.style.top = `${followerY}px`;
+
+            requestAnimationFrame(animateCursor);
+
+        }
+
+        animateCursor();
 
 
-revealSections.forEach(section => {
+        /* Efeito ao passar sobre elementos clicáveis */
 
-    observer.observe(section);
+        const interactiveElements = document.querySelectorAll(
+            "a, button, .member-card, .gallery-item"
+        );
 
-});
+        interactiveElements.forEach(element => {
 
+            element.addEventListener("mouseenter", () => {
 
-/* =========================================
-   PARALLAX HERO
-========================================= */
+                follower.style.width = "55px";
+                follower.style.height = "55px";
 
-const heroBackground =
-    document.querySelector(".hero-background");
+            });
 
+            element.addEventListener("mouseleave", () => {
 
-window.addEventListener("scroll", () => {
+                follower.style.width = "35px";
+                follower.style.height = "35px";
 
-    if (!heroBackground) return;
+            });
 
-    const scrollPosition = window.scrollY;
+        });
 
-    heroBackground.style.transform =
-        `scale(1.08) translateY(${scrollPosition * 0.15}px)`;
-
-});
-
-
-/* =========================================
-   GALLERY
-========================================= */
-
-const galleryItems =
-    document.querySelectorAll(".gallery-item");
+    }
 
 
-galleryItems.forEach(item => {
+    /* =====================================================
+       4. SCROLL REVEAL — ELEMENTOS APARECEM AO ROLAR
+    ===================================================== */
 
-    item.addEventListener("mouseenter", () => {
+    const revealElements = document.querySelectorAll(
+        ".section, .styles-section, .quote-section, " +
+        ".instagram-section, .contact-section, " +
+        ".workshops-section"
+    );
 
-        item.style.zIndex = "5";
+    if ("IntersectionObserver" in window) {
 
-    });
+        const revealObserver = new IntersectionObserver(
+            (entries, observer) => {
+
+                entries.forEach(entry => {
+
+                    if (entry.isIntersecting) {
+
+                        entry.target.classList.add("visible");
+
+                        observer.unobserve(entry.target);
+
+                    }
+
+                });
+
+            },
+            {
+                threshold: 0.12
+            }
+        );
+
+        revealElements.forEach(element => {
+            revealObserver.observe(element);
+        });
+
+    } else {
+
+        revealElements.forEach(element => {
+            element.classList.add("visible");
+        });
+
+    }
 
 
-    item.addEventListener("mouseleave", () => {
+    /* =====================================================
+       5. PARALLAX — MOVIMENTO DO FUNDO DO HERO
+    ===================================================== */
 
-        item.style.zIndex = "1";
+    const heroBackground = document.querySelector(".hero-background");
 
-    });
+    if (heroBackground && hasFinePointer) {
 
-});
+        let ticking = false;
+
+        window.addEventListener("scroll", () => {
+
+            if (ticking) return;
+
+            ticking = true;
+
+            requestAnimationFrame(() => {
+
+                const scrollPosition = window.scrollY;
+
+                if (scrollPosition < window.innerHeight) {
+
+                    heroBackground.style.transform =
+                        `translate3d(0, ${scrollPosition * 0.25}px, 0)`;
+
+                }
+
+                ticking = false;
+
+            });
+
+        }, { passive: true });
+
+    }
 
 
-/* =========================================
-   SMOOTH ANCHOR
-========================================= */
+    /* =====================================================
+       6. GALERIA — EFEITO HOVER
+    ===================================================== */
 
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    const galleryItems = document.querySelectorAll(".gallery-item");
 
-    anchor.addEventListener("click", function(event) {
+    galleryItems.forEach(item => {
 
-        const target =
-            document.querySelector(this.getAttribute("href"));
+        const image = item.querySelector("img");
 
-        if (!target) return;
+        if (!image) return;
 
-        event.preventDefault();
+        item.addEventListener("mouseenter", () => {
 
-        target.scrollIntoView({
-            behavior: "smooth"
+            image.style.transform = "scale(1.05)";
+
+        });
+
+        item.addEventListener("mouseleave", () => {
+
+            image.style.transform = "scale(1)";
+
         });
 
     });
+
+
+    /* =====================================================
+       7. CARROSSEL DE WORKSHOPS
+       Suporta quantos workshops forem adicionados.
+    ===================================================== */
+
+    const carousel = document.querySelector(".workshops-carousel");
+
+    if (carousel) {
+
+        const viewport = carousel.querySelector(
+            ".workshops-viewport"
+        );
+
+        const track = carousel.querySelector(
+            ".workshops-track"
+        );
+
+        const prev = carousel.querySelector(
+            ".workshop-prev"
+        );
+
+        const next = carousel.querySelector(
+            ".workshop-next"
+        );
+
+        const currentLabel = carousel.querySelector(
+            ".workshop-current"
+        );
+
+        const totalLabel = carousel.querySelector(
+            ".workshop-total"
+        );
+
+        if (viewport && track && prev && next) {
+
+            const cards = Array.from(
+                track.querySelectorAll(".workshop-card")
+            );
+
+            let current = 0;
+
+            function updateCarousel() {
+
+                if (!cards.length) return;
+
+                const cardWidth = viewport.clientWidth;
+
+                track.style.transform =
+                    `translate3d(-${current * cardWidth}px, 0, 0)`;
+
+                if (currentLabel) {
+
+                    currentLabel.textContent =
+                        String(current + 1).padStart(2, "0");
+
+                }
+
+                if (totalLabel) {
+
+                    totalLabel.textContent =
+                        String(cards.length).padStart(2, "0");
+
+                }
+
+                prev.disabled = current === 0;
+
+                next.disabled = current === cards.length - 1;
+
+            }
+
+
+            /* Botão anterior */
+
+            prev.addEventListener("click", () => {
+
+                if (current > 0) {
+
+                    current--;
+
+                    updateCarousel();
+
+                }
+
+            });
+
+
+            /* Botão próximo */
+
+            next.addEventListener("click", () => {
+
+                if (current < cards.length - 1) {
+
+                    current++;
+
+                    updateCarousel();
+
+                }
+
+            });
+
+
+            /* Atualiza quando a tela muda de tamanho */
+
+            window.addEventListener("resize", updateCarousel);
+
+
+            /* Inicialização */
+
+            updateCarousel();
+
+        }
+
+    }
+
+
+    /* =====================================================
+       8. ÂNCORAS — ROLAGEM SUAVE
+    ===================================================== */
+
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+
+        link.addEventListener("click", event => {
+
+            const targetId = link.getAttribute("href");
+
+            if (!targetId || targetId === "#") return;
+
+            const target = document.querySelector(targetId);
+
+            if (!target) return;
+
+            event.preventDefault();
+
+            target.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        });
+
+    });
+
+
+    /* =====================================================
+       9. ACESSIBILIDADE — REDUÇÃO DE MOVIMENTO
+    ===================================================== */
+
+    const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReducedMotion) {
+
+        document.documentElement.style.scrollBehavior = "auto";
+
+    }
+
+
+    console.log("D.R.B.F CREW — Script carregado com sucesso!");
 
 });
